@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    /* Styling for buttons and loading spinner */
+    body { font-family: Arial, sans-serif; padding: 20px; }
+
+    #importSection { margin-bottom: 20px; }
+
+    label { display: block; margin-top: 10px; font-weight: bold; }
+
+    input, select { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background-color: #45a049; }
+
+    #spinner {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #ccc;
+      border-top: 5px solid #4285f4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+
+  <script>
+    // Functions implemented into the Add Transaction UI
+
+    // submitTransaction(): takes values from UI and puts it through the processTransaction() function in transaction.gs
+    function submitTransaction() {
+      const data = {
+        type:        document.getElementById('type').value,
+        description: document.getElementById('description').value,
+        frequency:   document.getElementById('frequency').value,
+        category:    document.getElementById('category').value,
+        amount:      document.getElementById('amount').value,
+        date:        document.getElementById('date').value,
+        notes:       document.getElementById('notes').value
+      };
+
+      google.script.run.withSuccessHandler(msg => {alert(msg);
+          ['description','amount','date','notes'].forEach(id => {document.getElementById(id).value = '';});
+          document.getElementById('description').focus();
+        }).withFailureHandler(err => alert('Error: ' + err.message)).processTransaction(data);
+    }
+
+    // importCSV(): CSV file insertion and sends file to importCSV() function in transaction.gs
+    function importCSV() {
+      const fileInput = document.getElementById('csvfile');
+
+      if (!fileInput.files[0]) {
+        return alert('Please choose a CSV file first.');
+      }
+
+      const reader = new FileReader();
+      const spinner = document.getElementById('spinner');
+      spinner.style.display = 'block';
+
+      reader.onload = e => {google.script.run.withSuccessHandler(msg => {
+            spinner.style.display = 'none';
+            alert(msg);
+          }).withFailureHandler(err => {
+            spinner.style.display = 'none';
+            alert('Import failed: ' + err.message);
+          }).importCSV(e.target.result);
+      };
+
+      reader.readAsText(fileInput.files[0]);
+    }
+
+    // showHelp(): implements the Help/Instructions button into the Add Transaction UI, gives instructions on how to implement transactions
+    function showHelp() {
+      alert(
+        "Instructions:\n\n" +
+        "- Type: Choose 'Income' or 'Expense'\n" +
+        "- Description: Brief name of the transaction\n" +
+        "- Frequency: How often this transaction occurs\n" +
+        "- Category: Select a category (populated automatically)\n" +
+        "- Amount: The numeric value of the transaction\n" +
+        "- Date: The starting date it applies to\n" +
+        "- Notes: Any extra comments\n\n" +
+        "Once all fields are filled, click Submit to record the transaction."
+      );
+    }
+
+    // loadDropdowns(): loads and updates the frequency and category dropdowns when they are updated from the Information sheet
+    function loadDropdowns() {
+      // category dropdown
+      const catDropdown = document.getElementById('category');
+
+      catDropdown.innerHTML = '<option disabled>Loading...</option>';
+
+      google.script.run.withSuccessHandler(categories => {
+        catDropdown.innerHTML = '';
+
+        categories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+
+          catDropdown.appendChild(opt);
+        });
+      }).getCategories();
+
+      // frequency dropdown
+      const freqDropdown = document.getElementById('frequency');
+      
+      freqDropdown.innerHTML = '<option disabled>Loading...</option>';
+
+      google.script.run.withSuccessHandler(frequencies => {
+        freqDropdown.innerHTML = '';
+
+        frequencies.forEach(freq => {
+          const opt = document.createElement('option');
+          opt.value = freq;
+          opt.textContent = freq;
+
+          freqDropdown.appendChild(opt);
+        });
+      }).getFrequencies();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDropdowns);
+  </script>
+</head>
+
+<body>
+  <h3>Add Transaction</h3>
+
+  <!-- CSV Import Section -->
+  <div id="importSection">
+    <label for="csvfile">Import Bank CSV:</label>
+    <input type="file" id="csvfile" accept=".csv">
+    <button onclick="importCSV()">Import CSV</button>
+
+    <!-- Spinner -->
+    <div id="spinner">
+      <div class="spinner"></div>
+      <div>Importing…</div>
+    </div>
+  </div>
+
+  <!-- Manual Entry Form -->
+  <label for="type">Type</label>
+  <select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+
+  <label for="description">Description</label>
+  <input type="text" id="description">
+
+  <label for="frequency">Frequency</label>
+  <select id="frequency"></select>
+
+  <label for="category">Category</label>
+  <select id="category"></select>
+
+  <label for="amount">Amount</label>
+  <input type="number" id="amount">
+
+  <label for="date">Date</label>
+  <input type="date" id="date">
+
+  <label for="notes">Notes</label>
+  <input type="text" id="notes">
+
+  <button onclick="submitTransaction()">Submit</button>
+  <button onclick="showHelp()">Help / Instructions</button>
+</body>
+</html>

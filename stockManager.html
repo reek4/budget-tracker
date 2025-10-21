@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    /* Styling for buttons, table, and text */
+    body { font-family: Arial,sans-serif; padding:10px; }
+
+    table { border-collapse: collapse; width:100%; margin-top:20px; }
+
+    th, td { border:1px solid #ccc; padding:8px; text-align:left; }
+
+    th { background:#6fa8dc; }
+
+    input { width:100%; box-sizing:border-box; }
+    .message {
+      background:#e6f4ea; border:1px solid #34a853;
+      padding:8px; margin-bottom:10px; color:#155724; border-radius:4px;
+      display:none;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background-color: #45a049; }
+  </style>
+  <script>
+    // Functions implemented into the Manage Stocks UI
+    let stocks = [];
+
+    // showMessage(): displays a temporary message in the .message div
+    function showMessage(msg) {
+      const el = document.getElementById('message');
+
+      el.textContent = msg;
+
+      setTimeout(()=> el.textContent='', 3000);
+    }
+
+    // loadStocks(): retrieves all stock records and then renders the table, uses getAllStocks() function from stocks.gs
+    function loadStocks() {
+      google.script.run.withSuccessHandler(data=>{
+        stocks = data;
+        renderTable();
+      }).getAllStocks();
+    }
+
+    // renderTable(): builds the HTML table from the stocks array
+    function renderTable() {
+      const c = document.getElementById('table');
+
+      // show placeholder when no data
+      if (!stocks.length) {
+        c.innerHTML = '<p>No stocks in portfolio yet.</p>';
+        return;
+      }
+
+      // build table header
+      let html = '<table><thead><tr>' +
+                 '<th>#</th><th>Ticker</th><th>Shares</th>' +
+                 '<th>Buy Price</th><th>Current Value</th>' +
+                 '<th>Loss/Gain</th><th>Actions</th>' +
+                 '</tr></thead><tbody>';
+
+      // build each row with inputs and action buttons
+      stocks.forEach(s=>{
+        html += `<tr data-row="${s.row}">
+          <td>${s.row}</td>
+          <td><input value="${s.values[0]||''}"></td>
+          <td><input type="number" step="0.0001" value="${s.values[1]||0}"></td>
+          <td><input type="number" step="0.01" value="${s.values[2]||0}"></td>
+          <td>${s.values[3]||''}</td>
+          <td>${s.values[4]||''}</td>
+          <td>
+            <button onclick="saveRow(this)">Save</button>
+            <button onclick="deleteRow(this)">Delete</button>
+          </td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+
+      c.innerHTML = html;
+    }
+
+    // saveRow(): extracts row data from inputs, sends update to server, then reloads, uses updateStock() function from stocks.gs
+    function saveRow(btn) {
+      const tr = btn.closest('tr');
+
+      const row = +tr.dataset.row;
+
+      const [ti, amt, bp] = tr.querySelectorAll('input');
+
+      const stock = {
+        ticker: ti.value.toUpperCase().trim(),
+        amount: parseFloat(amt.value),
+        buyPrice: parseFloat(bp.value)
+      };
+
+      google.script.run.withSuccessHandler(msg=>{
+        showMessage(msg);
+        loadStocks();
+      }).updateStock(row, stock);
+    }
+
+    // deleteRow(): confirms deletion, then calls server to delete and reloads, uses deleteStock() function from stocks.gs
+    function deleteRow(btn) {
+      if (!confirm('Delete this stock?')) {
+        return;
+      }
+
+      const row = +btn.closest('tr').dataset.row;
+
+      google.script.run.withSuccessHandler(msg=>{
+        showMessage(msg);
+        loadStocks();
+      }).deleteStock(row);
+    }
+
+    // addStock(): reads inputs from the top form, validates, sends to server, then reloads, uses addStock() function from stocks.gs
+    function addStock() {
+      const ti = document.getElementById('ticker').value.toUpperCase().trim();
+      const amt = parseFloat(document.getElementById('amount').value);
+      const bp  = parseFloat(document.getElementById('buyPrice').value);
+
+      if (!ti || isNaN(amt) || isNaN(bp)) {
+        return alert('Enter valid ticker, shares & buy price.');
+      }
+
+      google.script.run.withSuccessHandler(msg=>{
+        showMessage(msg);
+
+        // clear inputs
+        document.getElementById('ticker').value   = '';
+        document.getElementById('amount').value   = '';
+        document.getElementById('buyPrice').value = '';
+
+        loadStocks();
+      }).addStock({ticker: ti, amount: amt, buyPrice: bp});
+    }
+
+    // showHelp(): implements the Help/Instructions button into the Edit Transaction UI, gives instructions on how to implement stocks
+    function showHelp() {
+      alert(
+        "Instructions:\n\n" +
+        "- Ticker: Enter the stock symbol (e.g. AAPL)\n" +
+        "- Shares: Number of shares you own\n" +
+        "- Buy Price: Purchase price per share\n" +
+        "- Current Value & Gain/Loss: Displayed automatically\n\n" +
+        "• To add a new stock: fill in the fields above and click 'Add Stock'.\n" +
+        "• To edit a stock: change the values in the table and click 'Save'.\n" +
+        "• To delete a stock: click 'Delete' next to the row.\n\n" +
+        "After each action your portfolio will reload with updated values."
+      );
+    }
+    
+    document.addEventListener('DOMContentLoaded', loadStocks);
+  </script>
+</head>
+<body>
+  <h3>Manage Portfolio</h3>
+  <div>
+    <label for="ticker">Ticker</label>
+    <input id="ticker" placeholder="e.g. AAPL">
+    <label for="amount">Shares</label>
+    <input id="amount" type="number" step="0.0001">
+    <label for="buyPrice">Buy Price</label>
+    <input id="buyPrice" type="number" step="0.01">
+    <button onclick="addStock()">Add Stock</button>
+    <button onclick="showHelp()">Help / Instructions</button>
+  </div>
+  <div id="message" class="message"></div>
+  <div id="table"></div>
+</body>
+</html>
