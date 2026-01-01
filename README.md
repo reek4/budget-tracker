@@ -1,6 +1,6 @@
 # Budget Tracker – Installation & User Guide
 
-## 📦 Installation Instructions
+## Installation Instructions
 
 1. **Open a new Google Sheet.**  
 2. **Add / Install the Budget Tracker Add-on**  
@@ -9,7 +9,7 @@
 
 ---
 
-## 📊 Sheets Overview
+## Sheets Overview
 
 ### 1. Dashboard
 - Main dashboard for reviewing your **budget summary**
@@ -59,13 +59,13 @@
 
 ---
 
-## 💡 Directions & Help
+## Directions & Help
 1. Click the **Help** button on the toolbar.  
 2. Scroll through the sidebar to find assistance for any feature.
 
 ---
 
-## 💰 Entering Transactions
+## Entering Transactions
 
 ### Method 1 – Manual Entry
 1. Click **Budget Tracker → Enter Transactions**.  
@@ -79,7 +79,7 @@
    - Notes  
 4. Press **Submit** to save.  
 
-> ✅ Multiple transactions can be entered without closing the window.
+> Multiple transactions can be entered without closing the window.
 
 ---
 
@@ -89,11 +89,11 @@
 3. Upload your CSV file.  
 4. Click **Submit**.  
 
-> ⚠️ CSV must follow the provided format example.
+> CSV must follow the provided format example.
 
 ---
 
-## 📝 Editing or Removing Transactions
+## Editing or Removing Transactions
 1. Click **Budget Tracker → Edit/Delete Transactions**.  
 2. Select the **Type** (*Income* or *Expense*).  
 3. Make edits directly in the table and click **Save**, or remove a transaction with **Delete**.  
@@ -101,7 +101,7 @@
 
 ---
 
-## ⚙️ Customizing Categories & Frequencies
+## Customizing Categories & Frequencies
 1. Open the **Information** sheet.  
 2. Edit values in:
    - **Column 1** → Categories  
@@ -110,7 +110,7 @@
 
 ---
 
-## 📈 Managing Stocks
+## Managing Stocks
 
 ### Add a Stock
 1. Click **Budget Tracker → Manage Stocks**.  
@@ -127,7 +127,7 @@
 
 ---
 
-## 🧭 UI Overview
+## UI Overview
 
 | Element | Description |
 |----------|-------------|
@@ -141,7 +141,7 @@
 
 ---
 
-## 🧩 Recent Updates (Based on User Study)
+## Recent Updates (Based on User Study)
 
 - Added **Directions menu** with:
   - “View Instructions”  
